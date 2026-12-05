@@ -1,0 +1,69 @@
+
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <div>
+      <h1>AI Spam Detection Dashboard</h1>
+      <p>Monitor your Gmail security system.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="refreshDashboard()">
+      ↻ Refresh Dashboard
+    </button>
+  </div>
+
+  <!-- Backend status -->
+  <section class="status-card">
+    <div>
+      <h3>Flask Backend</h3>
+      <p>
+        Backend Status:
+        <strong
+          [class.connected]="backendStatus === 'Connected'"
+          [class.disconnected]="backendStatus === 'Disconnected'">
+          {{ backendStatus }}
+        </strong>
+      </p>
+
+      <p *ngIf="error" class="error-message">{{ error }}</p>
+      <p *ngIf="statsError" class="error-message">{{ statsError }}</p>
+    </div>
+
+    <button class="check-btn" (click)="checkBackendConnection()">
+      Check Connection
+    </button>
+  </section>
+
+  <!-- Statistics -->
+  <section class="dashboard-grid">
+    <div class="stat-card total-card">
+      <div class="stat-icon">✉</div>
+      <h3>Total Emails</h3>
+      <p class="stat-number">
+        {{ loadingStats ? '...' : totalEmails }}
+      </p>
+      <span>Emails analyzed or loaded</span>
+    </div>
+
+    <div class="stat-card spam-card">
+      <div class="stat-icon">⚠</div>
+      <h3>Spam Detected</h3>
+      <p class="stat-number">
+        {{ loadingStats ? '...' : spamDetected }}
+      </p>
+      <span>Emails classified as spam</span>
+    </div>
+
+    <div class="stat-card safe-card">
+      <div class="stat-icon">✓</div>
+      <h3>Not Spam</h3>
+      <p class="stat-number">
+        {{ loadingStats ? '...' : notSpam }}
+      </p>
+      <span>Emails classified as legitimate</span>
+    </div>
+  </section>
+
+  <p class="dashboard-note">
+    Gmail messages are read-only. This system does not modify your emails.
+  </p>
+</div>

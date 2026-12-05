@@ -1,0 +1,29 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/credentials/
+**/client_secret.json
+**/token.json
+**/*token*
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

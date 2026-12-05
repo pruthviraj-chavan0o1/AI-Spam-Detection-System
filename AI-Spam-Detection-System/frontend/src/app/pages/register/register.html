@@ -1,0 +1,76 @@
+<div class="auth-container">
+  <div class="auth-card">
+
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <h1>MailGuard AI</h1>
+      <p>Create your secure account</p>
+    </div>
+
+    <h2>Create Account</h2>
+    <p class="subtitle">Start protecting your Gmail inbox.</p>
+
+    @if (errorMessage) {
+      <div class="error-message">{{ errorMessage }}</div>
+    }
+
+    <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+
+      <label for="name">Full Name</label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        [(ngModel)]="name"
+        placeholder="Enter your name"
+        required
+      />
+
+      <label for="email">Email Address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        [(ngModel)]="email"
+        placeholder="Enter your email"
+        required
+        email
+      />
+
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        [(ngModel)]="password"
+        placeholder="Minimum 8 characters"
+        required
+        minlength="8"
+      />
+
+      <label for="confirmPassword">Confirm Password</label>
+      <input
+        id="confirmPassword"
+        name="confirmPassword"
+        type="password"
+        [(ngModel)]="confirmPassword"
+        placeholder="Re-enter password"
+        required
+      />
+
+      <button
+        type="submit"
+        [disabled]="loading || registerForm.invalid"
+      >
+        {{ loading ? 'Creating account...' : 'Create Account' }}
+      </button>
+
+    </form>
+
+    <p class="register-link">
+      Already have an account?
+      <a routerLink="/login">Sign In</a>
+    </p>
+
+  </div>
+</div>

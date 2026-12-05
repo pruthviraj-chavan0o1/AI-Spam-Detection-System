@@ -1,0 +1,88 @@
+
+.connection-container {
+  padding: 35px;
+  min-height: 80vh;
+  background: #f7f8fc;
+  color: #20243a;
+}
+
+.page-heading h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.page-heading p {
+  color: #777b8c;
+  margin-bottom: 35px;
+}
+
+.connection-card {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 40px;
+  background: white;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+}
+
+.gmail-icon {
+  width: 65px;
+  height: 65px;
+  margin: 0 auto 20px;
+  border-radius: 16px;
+  background: #f1f4ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.gmail-icon span {
+  font-size: 35px;
+  font-weight: bold;
+  color: #4285f4;
+}
+
+.connection-card h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.description {
+  color: #777b8c;
+  line-height: 1.7;
+}
+
+.features {
+  text-align: left;
+  margin: 25px 0;
+  line-height: 2.5;
+  color: #44495c;
+}
+
+.connect-btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #635bdb;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connect-btn:hover {
+  background: #5148c7;
+}
+
+.connect-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.security-note {
+  font-size: 12px;
+  color: #9296a5;
+  margin-top: 20px;
+}

@@ -1,0 +1,51 @@
+
+.gmail-container {
+  min-height: 80vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f7fb;
+}
+
+.gmail-card {
+  width: 90%;
+  max-width: 450px;
+  padding: 40px;
+  background: white;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+}
+
+.gmail-card h2 {
+  color: #202c45;
+}
+
+.gmail-card p {
+  color: #667085;
+  line-height: 1.6;
+}
+
+.gmail-button {
+  background: #4285f4;
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gmail-button:hover {
+  background: #2867c7;
+}
+
+.gmail-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message {
+  margin-top: 15px;
+}

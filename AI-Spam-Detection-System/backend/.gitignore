@@ -1,0 +1,19 @@
+
+# Google OAuth secrets and user tokens
+backend/client_secret.json
+backend/token.json
+token.json
+client_secret*.json
+credentials.json
+
+# Python environment and cache
+venv/
+__pycache__/
+*.py[cod]
+.env
+
+backend/client_secret.json
+backend/token.json
+.env
+credentials/
+token.json

@@ -1,0 +1,87 @@
+
+<div class="auth-container">
+  <div class="auth-card">
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <h1>MailGuard AI</h1>
+      <p>AI-powered email protection</p>
+    </div>
+
+    <!-- Login Heading -->
+    <h2>Welcome Back</h2>
+    <p class="subtitle">
+      Sign in to protect your inbox.
+    </p>
+
+    <!-- Error Message -->
+    @if (errorMessage) {
+      <div class="error-message" role="alert">
+        {{ errorMessage }}
+      </div>
+    }
+
+    <!-- Login Form -->
+    <form
+      (ngSubmit)="onLogin()"
+      #loginForm="ngForm"
+    >
+
+      <!-- Email -->
+      <label for="email">
+        Email Address
+      </label>
+
+      <input
+        id="email"
+        type="email"
+        name="email"
+        [(ngModel)]="email"
+        placeholder="Enter your email"
+        required
+        email
+        autocomplete="email"
+        [disabled]="loading"
+      />
+
+      <!-- Password -->
+      <label for="password">
+        Password
+      </label>
+
+      <input
+        id="password"
+        type="password"
+        name="password"
+        [(ngModel)]="password"
+        placeholder="Enter your password"
+        required
+        autocomplete="current-password"
+        [disabled]="loading"
+      />
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        [disabled]="loading || loginForm.invalid"
+      >
+        @if (loading) {
+          Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+
+    </form>
+
+    <!-- Register Link -->
+    <p class="register-link">
+      Don't have an account?
+      <a routerLink="/register">
+        Create Account
+      </a>
+    </p>
+
+  </div>
+</div>

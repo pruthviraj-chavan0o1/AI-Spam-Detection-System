@@ -1,0 +1,44 @@
+
+<div class="connection-container">
+
+  <div class="page-heading">
+    <h1>Gmail Connection</h1>
+    <p>Securely connect your Gmail account with MailGuard AI.</p>
+  </div>
+
+  <div class="connection-card">
+
+    <div class="gmail-icon">
+      <span>G</span>
+    </div>
+
+    <h2>Connect Your Gmail Account</h2>
+
+    <p class="description">
+      Allow MailGuard AI to access your inbox using
+      Google's secure OAuth 2.0 authentication.
+    </p>
+
+    <div class="features">
+      <div>✓ Secure Google authentication</div>
+      <div>✓ AI-powered spam detection</div>
+      <div>✓ Email classification</div>
+      <div>✓ Spam emails blocked inside MailGuard AI</div>
+    </div>
+
+    <button
+      class="connect-btn"
+      (click)="connectGmail()"
+      [disabled]="isConnecting">
+
+      {{ isConnecting ? 'Connecting...' : 'Connect Gmail' }}
+
+    </button>
+
+    <p class="security-note">
+      Your Google password is never shared with MailGuard AI.
+    </p>
+
+  </div>
+
+</div>

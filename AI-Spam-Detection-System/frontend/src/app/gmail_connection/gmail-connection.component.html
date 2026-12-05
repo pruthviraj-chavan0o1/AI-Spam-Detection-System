@@ -1,0 +1,17 @@
+
+<div class="gmail-container">
+  <div class="gmail-card">
+    <h2>Connect Your Gmail</h2>
+
+    <p>Connect your Gmail account to detect spam emails using AI.</p>
+
+    <button
+      (click)="connectGmail()"
+      [disabled]="loading">
+      {{ loading ? 'Connecting...' : 'Connect with Google' }}
+    </button>
+
+    <p *ngIf="message">{{ message }}</p>
+  </div>
+</div>
+

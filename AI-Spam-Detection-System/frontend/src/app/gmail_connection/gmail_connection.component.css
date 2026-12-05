@@ -1,0 +1,55 @@
+.gmail-container {
+  padding: 35px;
+  background: #f4f7fc;
+  min-height: 100vh;
+}
+
+.gmail-container h1 {
+  color: #172554;
+  font-size: 32px;
+}
+
+.gmail-card {
+  max-width: 600px;
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.gmail-card h2 {
+  color: #172554;
+}
+
+.gmail-card p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.connect-btn,
+.scan-btn {
+  padding: 13px 22px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  margin: 10px 10px 10px 0;
+}
+
+.connect-btn {
+  background: #2563eb;
+}
+
+.scan-btn {
+  background: #059669;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status {
+  margin-top: 20px;
+}
