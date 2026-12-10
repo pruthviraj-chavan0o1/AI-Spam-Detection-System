@@ -1,9 +1,192 @@
-import { Component } from '@angular/core';
+
+import {
+  Component,
+  OnInit,
+  ChangeDetectorRef
+} from '@angular/core';
+
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
-  imports: [],
   selector: 'app-spam',
-  styleUrl: './spam.css',
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './spam.html',
+  styleUrl: './spam.css'
 })
-export class Spam {}
+export class Spam implements OnInit {
+
+  private apiUrl = 'http://localhost:5000/api/gmail';
+
+  emails: any[] = [];
+  spamEmails: any[] = [];
+
+  totalSpam = 0;
+  loading = false;
+  error = '';
+
+  searchTerm = '';
+
+  selectedEmail: any = null;
+  detailsLoading = false;
+  detailsError = '';
+
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.loadSpamEmails();
+  }
+
+  // Load spam emails from Gmail
+  loadSpamEmails(): void {
+
+    this.loading = true;
+    this.error = '';
+
+    this.cdr.markForCheck();
+
+    this.http.post<any>(
+      `${this.apiUrl}/scan`,
+      {},
+      { withCredentials: true }
+    ).subscribe({
+
+      next: (response) => {
+
+        this.loading = false;
+
+        if (response && response.success) {
+
+          this.emails = Array.isArray(response.emails)
+            ? response.emails
+            : [];
+
+          this.spamEmails = this.emails.filter(
+            email => email.prediction === 'spam'
+          );
+
+          this.totalSpam = this.spamEmails.length;
+
+        } else {
+
+          this.error = response?.error || 'Unable to load spam emails.';
+          this.spamEmails = [];
+          this.totalSpam = 0;
+        }
+
+        this.cdr.markForCheck();
+      },
+
+      error: (err) => {
+
+        this.loading = false;
+
+        if (err.status === 401) {
+          this.error = 'Your session has expired. Please login again.';
+        } else if (err.status === 403) {
+          this.error = 'Please reconnect your Gmail account.';
+        } else {
+          this.error =
+            err.error?.error || 'Unable to fetch spam emails.';
+        }
+
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // Search spam emails
+  onSearch(event: Event): void {
+
+    const input = event.target as HTMLInputElement;
+    this.searchTerm = input.value;
+  }
+
+  // Filtered spam emails
+  get filteredEmails(): any[] {
+
+    const search = this.searchTerm.toLowerCase().trim();
+
+    return this.spamEmails.filter(email => {
+
+      const subject = (email.subject || '').toLowerCase();
+      const sender = (email.sender || '').toLowerCase();
+
+      return subject.includes(search) || sender.includes(search);
+    });
+  }
+
+  // View full email
+  viewEmail(email: any): void {
+
+    const messageId = email.id || email.message_id;
+
+    if (!messageId) {
+
+      this.detailsError = 'Email ID not found.';
+      this.selectedEmail = { ...email };
+      return;
+    }
+
+    this.selectedEmail = {
+      ...email,
+      receiver: '',
+      body: ''
+    };
+
+    this.detailsLoading = true;
+    this.detailsError = '';
+
+    this.cdr.markForCheck();
+
+    this.http.get<any>(
+      `${this.apiUrl}/message/${encodeURIComponent(messageId)}`,
+      { withCredentials: true }
+    ).subscribe({
+
+      next: (response) => {
+
+        this.detailsLoading = false;
+
+        if (response?.success && response.email) {
+
+          this.selectedEmail = {
+            ...email,
+            ...response.email
+          };
+
+        } else {
+
+          this.detailsError =
+            response?.error || 'Could not load email details.';
+        }
+
+        this.cdr.markForCheck();
+      },
+
+      error: (err) => {
+
+        this.detailsLoading = false;
+
+        this.detailsError =
+          err.error?.error || 'Unable to load full email details.';
+
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  // Close email popup
+  closeEmail(): void {
+
+    this.selectedEmail = null;
+    this.detailsLoading = false;
+    this.detailsError = '';
+
+    this.cdr.markForCheck();
+  }
+}

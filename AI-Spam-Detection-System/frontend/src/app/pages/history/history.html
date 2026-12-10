@@ -1,1 +1,123 @@
-<p>history works!</p>
+
+<div class="history-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Classification History</h1>
+      <p>View all emails scanned and classified by MailGuard AI.</p>
+    </div>
+
+    <button class="refresh-btn"
+      (click)="loadHistory()"
+      [disabled]="loading">
+      {{ loading ? 'Loading...' : '↻ Refresh History' }}
+    </button>
+  </div>
+
+  <div class="history-stats">
+
+    <div class="stat-card">
+      <span>Total Scanned</span>
+      <h2>{{ emails.length }}</h2>
+    </div>
+
+    <div class="stat-card spam-stat">
+      <span>Spam</span>
+      <h2>{{ totalSpam }}</h2>
+    </div>
+
+    <div class="stat-card safe-stat">
+      <span>Not Spam</span>
+      <h2>{{ totalNotSpam }}</h2>
+    </div>
+
+    <div class="stat-card review-stat">
+      <span>Review Required</span>
+      <h2>{{ totalReview }}</h2>
+    </div>
+
+  </div>
+
+  <div class="history-card">
+
+    <div class="table-header">
+      <h2>Recent Classifications</h2>
+      <span>{{ emails.length }} records</span>
+    </div>
+
+    <div *ngIf="loading" class="message">
+      Loading classification history...
+    </div>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+    </div>
+
+    <div *ngIf="!loading && !error && emails.length === 0"
+      class="empty-state">
+
+      <div class="empty-icon">📭</div>
+      <h3>No Classification History</h3>
+      <p>Scan your Gmail inbox to see classification records here.</p>
+
+    </div>
+
+    <div class="table-wrapper"
+      *ngIf="!loading && !error && emails.length > 0">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Sender</th>
+            <th>Subject</th>
+            <th>Classification</th>
+            <th>Confidence</th>
+            <th>Scanned At</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let email of emails">
+
+            <td class="sender">
+              {{ email.sender || 'Unknown sender' }}
+            </td>
+
+            <td class="subject">
+              {{ email.subject || '(No subject)' }}
+            </td>
+
+            <td>
+              <span class="status-badge"
+                [ngClass]="getClass(email.prediction)">
+                {{ getLabel(email.prediction) }}
+              </span>
+            </td>
+
+            <td>
+              <div class="confidence">
+                <div class="confidence-bar">
+                  <div class="confidence-fill"
+                    [style.width.%]="getConfidence(email.confidence)">
+                  </div>
+                </div>
+
+                <span>
+                  {{ getConfidence(email.confidence) | number:'1.2-2' }}%
+                </span>
+              </div>
+            </td>
+
+            <td class="date">
+              {{ email.scanned_at | date:'dd MMM yyyy, hh:mm a' }}
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

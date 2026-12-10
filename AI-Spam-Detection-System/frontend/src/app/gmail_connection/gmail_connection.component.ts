@@ -1,8 +1,7 @@
 
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import { GmailService } from '../services/gmail.service';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-gmail-connection',
@@ -16,14 +15,50 @@ export class GmailConnectionComponent {
   loading = false;
   message = '';
 
-  constructor(private gmailService: GmailService) {}
+  constructor(private http: HttpClient) {}
 
   connectGmail(): void {
-    this.loading = true;
-    this.message = 'Redirecting to Google...';
 
-    // Start OAuth by navigating the browser to Flask.
-    window.location.href =
-      'http://127.0.0.1:5000/auth/google';
+    if (this.loading) {
+      return;
+    }
+
+    this.loading = true;
+    this.message = 'Connecting to Google...';
+
+    this.http.get<any>(
+      'http://localhost:5000/api/gmail/connect',
+      {
+        withCredentials: true
+      }
+    ).subscribe({
+
+      next: (response) => {
+
+        if (
+          response.success &&
+          response.authorization_url
+        ) {
+          window.location.href = response.authorization_url;
+        } else {
+          this.loading = false;
+          this.message =
+            response.error || 'Gmail connection failed.';
+        }
+
+      },
+
+      error: (error) => {
+
+        this.loading = false;
+
+        this.message =
+          error.error?.error || 'Gmail connection failed.';
+
+        console.error('Gmail connection error:', error);
+
+      }
+
+    });
   }
 }

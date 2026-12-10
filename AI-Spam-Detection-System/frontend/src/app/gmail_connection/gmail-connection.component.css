@@ -1,51 +1,104 @@
 
+/* =====================================
+   GMAIL CONNECTION PAGE
+===================================== */
+
 .gmail-container {
-  min-height: 80vh;
+  min-height: 85vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f4f7fb;
+  padding: 30px;
+  background: #f4f7fc;
+  font-family: 'Poppins', Arial, sans-serif;
+  box-sizing: border-box;
 }
+
+/* Main Card */
 
 .gmail-card {
   width: 90%;
-  max-width: 450px;
-  padding: 40px;
+  max-width: 490px;
+  padding: 45px 40px;
   background: white;
-  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
   text-align: center;
-  box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
+
+.gmail-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 15px 40px rgba(15, 23, 42, 0.09);
+}
+
+/* Heading */
 
 .gmail-card h2 {
-  color: #202c45;
+  color: #172554;
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 15px;
 }
+
+/* Description */
 
 .gmail-card p {
-  color: #667085;
-  line-height: 1.6;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 25px;
 }
 
-.gmail-button {
-  background: #4285f4;
+/* Google Connection Button */
+
+.gmail-card button {
+  width: 100%;
+  background: #2563eb;
   color: white;
   border: none;
-  padding: 14px 25px;
-  border-radius: 8px;
+  padding: 15px 22px;
+  border-radius: 10px;
   cursor: pointer;
   font-size: 15px;
   font-weight: 600;
+  font-family: inherit;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.18);
+  transition: all 0.25s ease;
 }
 
-.gmail-button:hover {
-  background: #2867c7;
+.gmail-card button:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
 }
 
-.gmail-button:disabled {
+.gmail-card button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
-.message {
-  margin-top: 15px;
+/* Connection Message */
+
+.gmail-card p:empty {
+  display: none;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .gmail-container {
+    padding: 18px;
+  }
+
+  .gmail-card {
+    padding: 32px 22px;
+  }
+
+  .gmail-card h2 {
+    font-size: 23px;
+  }
 }

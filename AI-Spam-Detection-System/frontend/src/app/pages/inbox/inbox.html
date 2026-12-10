@@ -1,1 +1,209 @@
-<p>inbox works!</p>
+
+<div class="inbox-container">
+
+  <div class="inbox-header">
+    <div>
+      <h1>Inbox</h1>
+      <p>AI-powered Gmail spam detection</p>
+    </div>
+
+    <button class="scan-button" (click)="scanInbox()" [disabled]="loading">
+      {{ loading ? 'Scanning Emails...' : '↻ Refresh & Scan Emails' }}
+    </button>
+  </div>
+
+  <div class="loading-message" *ngIf="loading">
+    <p>Please wait. Fetching and classifying your Gmail messages...</p>
+  </div>
+
+  <div class="error-message" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="stats" *ngIf="!loading || total > 0">
+    <div class="stat-card total-card">
+      <h3>Total Emails</h3>
+      <h2>{{ total }}</h2>
+    </div>
+
+    <div class="stat-card spam-card">
+      <h3>Spam Detected</h3>
+      <h2>{{ spam }}</h2>
+    </div>
+
+    <div class="stat-card safe-card">
+      <h3>Not Spam</h3>
+      <h2>{{ notSpam }}</h2>
+    </div>
+
+    <div class="stat-card review-card">
+      <h3>Review Required</h3>
+      <h2>{{ reviewRequired }}</h2>
+    </div>
+  </div>
+
+  <div class="email-tools" *ngIf="emails.length > 0">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Search by subject or sender..."
+      (input)="onSearch($event)">
+
+    <select class="filter-select" (change)="onFilterChange($event)">
+      <option value="all">All Emails</option>
+      <option value="spam">Spam Emails</option>
+      <option value="not_spam">Not Spam Emails</option>
+      <option value="review_required">Review Required</option>
+    </select>
+  </div>
+
+  <div class="empty-message"
+       *ngIf="!loading && emails.length === 0 && !error">
+    <h3>No Emails Found</h3>
+    <p>Your Gmail inbox is currently empty.</p>
+  </div>
+
+  <div class="email-section" *ngIf="emails.length > 0">
+
+    <div class="section-heading">
+      <h2>Recent Emails</h2>
+      <span>{{ filteredEmails.length }} of {{ emails.length }} emails</span>
+    </div>
+
+    <div class="empty-message" *ngIf="filteredEmails.length === 0">
+      <h3>No Matching Emails</h3>
+      <p>Try another search or filter.</p>
+    </div>
+
+    <div *ngFor="let email of filteredEmails" class="email-card">
+
+      <div class="email-top">
+        <h3>{{ email.subject || 'No Subject' }}</h3>
+
+        <span
+          class="classification-badge"
+          [ngClass]="{
+            'spam-badge': email.prediction === 'spam',
+            'safe-badge': email.prediction === 'not_spam',
+            'review-badge': email.prediction === 'review_required'
+          }">
+          {{ email.prediction?.replace('_', ' ') || 'Unknown' }}
+        </span>
+      </div>
+
+      <p class="email-sender">
+        <strong>From:</strong> {{ email.sender }}
+      </p>
+
+      <p class="email-date">
+        <strong>Date:</strong> {{ email.date }}
+      </p>
+
+      <div class="email-bottom">
+        <span class="confidence-label">Confidence Score</span>
+
+        <strong class="confidence-value"
+          *ngIf="email.confidence !== null && email.confidence !== undefined">
+          {{ email.confidence | number:'1.2-2' }}%
+        </strong>
+
+        <strong *ngIf="email.confidence === null || email.confidence === undefined">
+          Not available
+        </strong>
+      </div>
+
+      <div class="confidence-track"
+        *ngIf="email.confidence !== null && email.confidence !== undefined">
+        <div
+          class="confidence-fill"
+          [style.width.%]="email.confidence">
+        </div>
+      </div>
+
+      <div class="email-actions">
+        <button
+          class="view-email-button"
+          (click)="viewEmail(email)"
+          [disabled]="detailsLoading">
+          View Full Email
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FULL EMAIL POPUP -->
+<div class="email-modal-overlay"
+  *ngIf="selectedEmail"
+  (click)="closeEmail()">
+
+  <div class="email-modal" (click)="$event.stopPropagation()">
+
+    <div class="email-modal-header">
+      <h2>Full Email Details</h2>
+
+      <button class="close-email-button" (click)="closeEmail()">
+        ✕
+      </button>
+    </div>
+
+    <div class="modal-loading" *ngIf="detailsLoading">
+      <p>Loading full email...</p>
+    </div>
+
+    <div class="modal-error" *ngIf="detailsError">
+      {{ detailsError }}
+    </div>
+
+    <div *ngIf="!detailsLoading && !detailsError && selectedEmail">
+
+      <div class="full-email-details">
+        <h3>{{ selectedEmail.subject || 'No Subject' }}</h3>
+
+        <p><strong>From:</strong> {{ selectedEmail.sender }}</p>
+        <p><strong>To:</strong> {{ selectedEmail.receiver || 'Not available' }}</p>
+        <p><strong>Date:</strong> {{ selectedEmail.date }}</p>
+
+        <p>
+          <strong>Classification:</strong>
+          <span class="classification-badge"
+            [ngClass]="{
+              'spam-badge': selectedEmail.prediction === 'spam',
+              'safe-badge': selectedEmail.prediction === 'not_spam',
+              'review-badge': selectedEmail.prediction === 'review_required'
+            }">
+            {{ selectedEmail.prediction?.replace('_', ' ') }}
+          </span>
+        </p>
+
+        <p>
+          <strong>Confidence:</strong>
+          <span *ngIf="selectedEmail.confidence !== null && selectedEmail.confidence !== undefined">
+            {{ selectedEmail.confidence | number:'1.2-2' }}%
+          </span>
+          <span *ngIf="selectedEmail.confidence === null || selectedEmail.confidence === undefined">
+            Not available
+          </span>
+        </p>
+      </div>
+
+      <hr>
+
+      <div class="full-email-body">
+        <h3>Email Message</h3>
+        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">
+          {{ selectedEmail.body || 'No email content available.' }}
+        </p>
+      </div>
+
+    </div>
+
+    <div class="email-modal-footer">
+      <button class="close-modal-button" (click)="closeEmail()">
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>

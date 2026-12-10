@@ -8,6 +8,7 @@ import {
 
 import { CommonModule } from '@angular/common';
 import { Api } from '../../core/api';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-dashboard',
@@ -19,37 +20,31 @@ import { Api } from '../../core/api';
 export class Dashboard implements OnInit {
 
   private api = inject(Api);
+  private http = inject(HttpClient);
   private cdr = inject(ChangeDetectorRef);
 
-  // Backend connection status
   backendStatus = 'Checking...';
 
   error = '';
-
   lastResponse = 'Waiting for API response';
 
-  // Dashboard statistics
   totalEmails = 0;
-
   spamDetected = 0;
-
   notSpam = 0;
 
-  // Loading and error states
   loadingStats = false;
-
   statsError = '';
 
-  // Initialize dashboard
+  private historyUrl = 'http://localhost:5000/api/gmail/history';
+
   ngOnInit(): void {
     this.checkBackendConnection();
+    this.loadDashboardStats();
   }
 
-  // Check Flask backend connection
   checkBackendConnection(): void {
 
     this.backendStatus = 'Checking...';
-
     this.error = '';
 
     this.api.checkHealth().subscribe({
@@ -60,23 +55,15 @@ export class Dashboard implements OnInit {
 
         this.lastResponse = JSON.stringify(response);
 
-        // Update backend status
         if (response.status === 'healthy' && response.model_loaded) {
-
           this.backendStatus = 'Connected';
-
         } else if (response.status === 'healthy') {
-
           this.backendStatus = 'Connected, but model is not loaded';
-
         } else {
-
           this.backendStatus = 'Responding';
-
         }
 
         this.cdr.detectChanges();
-
       },
 
       error: (err: any) => {
@@ -90,31 +77,65 @@ export class Dashboard implements OnInit {
           `${err.statusText ?? ''}`;
 
         this.cdr.detectChanges();
-
       }
 
     });
-
   }
 
-  // Load dashboard statistics
-  // Statistics can be updated when the Flask statistics endpoint
-  // is implemented and added to the Api service.
   loadDashboardStats(): void {
 
-    this.loadingStats = false;
+    this.loadingStats = true;
+    this.statsError = '';
 
-    this.statsError =
-      'Dashboard statistics API is not configured yet.';
+    this.http.get<any>(this.historyUrl, {
+      withCredentials: true
+    }).subscribe({
 
-    this.cdr.detectChanges();
+      next: (response: any) => {
 
+        const emails = response.emails || [];
+
+        this.totalEmails = emails.length;
+
+        this.spamDetected = emails.filter(
+          (email: any) => email.prediction === 'spam'
+        ).length;
+
+        this.notSpam = emails.filter(
+          (email: any) => email.prediction === 'not_spam'
+        ).length;
+
+        this.loadingStats = false;
+
+        console.log('Dashboard statistics:', {
+          total: this.totalEmails,
+          spam: this.spamDetected,
+          notSpam: this.notSpam
+        });
+
+        this.cdr.detectChanges();
+      },
+
+      error: (err: any) => {
+
+        console.error('Dashboard history error:', err);
+
+        this.statsError =
+          err.error?.error ||
+          'Unable to load dashboard statistics.';
+
+        this.loadingStats = false;
+
+        this.cdr.detectChanges();
+      }
+
+    });
   }
 
-  // Refresh dashboard
   refreshDashboard(): void {
 
     this.checkBackendConnection();
+    this.loadDashboardStats();
 
   }
 

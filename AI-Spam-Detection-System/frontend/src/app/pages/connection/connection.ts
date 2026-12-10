@@ -1,5 +1,6 @@
 
 import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-connection',
@@ -12,8 +13,7 @@ export class Connection {
 
   isConnecting = false;
 
-  // Flask backend URL
-  private readonly API_URL = 'http://127.0.0.1:5000';
+  constructor(private http: HttpClient) {}
 
   connectGmail(): void {
 
@@ -23,12 +23,26 @@ export class Connection {
 
     this.isConnecting = true;
 
-    // Start Google OAuth authentication
-    // Use 127.0.0.1 consistently with AuthService
-    window.location.assign(
-      `${this.API_URL}/api/gmail/connect`
-    );
+    this.http.get<any>(
+      'http://localhost:5000/api/gmail/connect',
+      { withCredentials: true }
+    ).subscribe({
+
+      next: (response) => {
+        if (response.success && response.authorization_url) {
+          window.location.href = response.authorization_url;
+        } else {
+          this.isConnecting = false;
+          alert(response.error || 'Gmail connection failed.');
+        }
+      },
+
+      error: (error) => {
+        this.isConnecting = false;
+        alert(error.error?.error || 'Gmail connection failed.');
+        console.error(error);
+      }
+
+    });
   }
-
 }
-

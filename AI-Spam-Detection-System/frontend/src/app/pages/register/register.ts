@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -11,6 +12,7 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './register.css'
 })
 export class Register {
+
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -23,6 +25,11 @@ export class Register {
   loading = false;
 
   onRegister(): void {
+
+    if (this.loading) {
+      return;
+    }
+
     this.errorMessage = '';
 
     if (!this.name.trim() || !this.email.trim() || !this.password) {
@@ -42,22 +49,33 @@ export class Register {
 
     this.loading = true;
 
-    this.authService.register(
-      this.name.trim(),
-      this.email.trim(),
-      this.password
-    ).subscribe({
-      next: () => {
+    this.authService.register({
+      name: this.name.trim(),
+      email: this.email.trim(),
+      password: this.password
+    }).subscribe({
+
+      next: (response) => {
+
         this.loading = false;
+
+        console.log('Registration successful', response);
+
         this.router.navigate(['/dashboard']);
       },
+
       error: (error) => {
+
         this.loading = false;
+
+        console.error('Registration error:', error);
+
         this.errorMessage =
           error?.error?.error ||
           error?.error?.message ||
           'Registration failed. Please try again.';
       }
+
     });
   }
 }

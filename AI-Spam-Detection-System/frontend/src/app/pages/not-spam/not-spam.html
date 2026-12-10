@@ -1,1 +1,167 @@
-<p>not-spam works!</p>
+
+<div class="safe-container">
+
+  <div class="safe-header">
+    <div>
+      <h1>Not-Spam Emails</h1>
+      <p>View legitimate emails verified by AI classification.</p>
+    </div>
+
+    <button class="scan-button"
+      (click)="loadSafeEmails()"
+      [disabled]="loading">
+      {{ loading ? 'Scanning...' : '↻ Refresh & Scan' }}
+    </button>
+  </div>
+
+  <div class="safe-stats">
+    <div class="safe-stat-card">
+      <div class="stat-icon">✓</div>
+      <h3>Total Safe Emails</h3>
+      <h2>{{ totalSafe }}</h2>
+      <p>Emails classified as legitimate</p>
+    </div>
+  </div>
+
+  <div class="loading-message" *ngIf="loading">
+    Fetching and classifying your emails...
+  </div>
+
+  <div class="error-message" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div class="search-box" *ngIf="safeEmails.length > 0">
+    <input
+      type="text"
+      placeholder="Search safe emails by subject or sender..."
+      (input)="onSearch($event)">
+  </div>
+
+  <div class="empty-message"
+    *ngIf="!loading && safeEmails.length === 0 && !error">
+    <div class="empty-icon">✓</div>
+    <h2>No Safe Emails Found</h2>
+    <p>No emails have been classified as legitimate yet.</p>
+  </div>
+
+  <div class="email-section" *ngIf="safeEmails.length > 0">
+
+    <div class="section-heading">
+      <h2>Legitimate Emails</h2>
+      <span>{{ filteredEmails.length }} of {{ totalSafe }} emails</span>
+    </div>
+
+    <div class="empty-message" *ngIf="filteredEmails.length === 0">
+      <h3>No Matching Emails</h3>
+      <p>Try another search.</p>
+    </div>
+
+    <div class="email-card" *ngFor="let email of filteredEmails">
+
+      <div class="email-top">
+        <h3>{{ email.subject || 'No Subject' }}</h3>
+        <span class="safe-badge">NOT SPAM</span>
+      </div>
+
+      <p class="email-info">
+        <strong>From:</strong> {{ email.sender }}
+      </p>
+
+      <p class="email-info">
+        <strong>Date:</strong> {{ email.date }}
+      </p>
+
+      <div class="confidence-row">
+        <span>Confidence Score</span>
+
+        <strong *ngIf="email.confidence != null">
+          {{ email.confidence | number:'1.2-2' }}%
+        </strong>
+
+        <strong *ngIf="email.confidence == null">
+          Not available
+        </strong>
+      </div>
+
+      <div class="confidence-track" *ngIf="email.confidence != null">
+        <div
+          class="confidence-fill"
+          [style.width.%]="email.confidence">
+        </div>
+      </div>
+
+      <button class="view-button"
+        (click)="viewEmail(email)"
+        [disabled]="detailsLoading">
+        View Full Email
+      </button>
+
+    </div>
+  </div>
+</div>
+
+<!-- Full Email Popup -->
+<div class="email-modal-overlay"
+  *ngIf="selectedEmail"
+  (click)="closeEmail()">
+
+  <div class="email-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <h2>Full Email Details</h2>
+
+      <button class="close-button" (click)="closeEmail()">
+        ✕
+      </button>
+    </div>
+
+    <div *ngIf="detailsLoading" class="loading-message">
+      Loading full email...
+    </div>
+
+    <div *ngIf="detailsError" class="error-message">
+      {{ detailsError }}
+    </div>
+
+    <div *ngIf="!detailsLoading && !detailsError">
+
+      <div class="full-email-details">
+        <h3>{{ selectedEmail.subject || 'No Subject' }}</h3>
+
+        <p><strong>From:</strong> {{ selectedEmail.sender }}</p>
+        <p><strong>To:</strong> {{ selectedEmail.receiver || 'Not available' }}</p>
+        <p><strong>Date:</strong> {{ selectedEmail.date }}</p>
+
+        <p>
+          <strong>Classification:</strong>
+          <span class="safe-badge">NOT SPAM</span>
+        </p>
+
+        <p>
+          <strong>Confidence:</strong>
+          {{ selectedEmail.confidence != null
+            ? (selectedEmail.confidence | number:'1.2-2') + '%'
+            : 'Not available' }}
+        </p>
+      </div>
+
+      <hr>
+
+      <div class="full-email-body">
+        <h3>Email Message</h3>
+        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">
+          {{ selectedEmail.body || 'No email content available.' }}
+        </p>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <button class="close-modal-button" (click)="closeEmail()">
+        Close
+      </button>
+    </div>
+
+  </div>
+</div>

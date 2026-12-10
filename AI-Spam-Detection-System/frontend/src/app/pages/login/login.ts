@@ -22,84 +22,53 @@ export class Login {
   errorMessage = '';
   loading = false;
 
-  // --------------------------------------------------
-  // Login
-  // --------------------------------------------------
-
   onLogin(): void {
 
-    // Prevent multiple requests
     if (this.loading) {
       return;
     }
 
-    // Clear previous error
     this.errorMessage = '';
 
-    // Validate email
     if (!this.email.trim()) {
-
-      this.errorMessage =
-        'Please enter your email address.';
-
+      this.errorMessage = 'Please enter your email address.';
       return;
     }
 
-    // Validate password
     if (!this.password) {
-
-      this.errorMessage =
-        'Please enter your password.';
-
+      this.errorMessage = 'Please enter your password.';
       return;
     }
 
-    // Basic email validation
-    const emailPattern =
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(this.email.trim())) {
-
-      this.errorMessage =
-        'Please enter a valid email address.';
-
+      this.errorMessage = 'Please enter a valid email address.';
       return;
     }
 
-    // Start loading
     this.loading = true;
 
-    // Call authentication API
-    this.authService.login(
-      this.email.trim(),
-      this.password
-    ).subscribe({
+    this.authService.login({
+      email: this.email.trim(),
+      password: this.password
+    }).subscribe({
 
-      // Login successful
       next: (response) => {
 
         this.loading = false;
 
-        console.log(
-          'Login successful',
-          response
-        );
+        console.log('Login successful', response);
 
-        // Navigate to Gmail connection page
         this.router.navigate(['/connection']);
       },
 
-      // Login failed
       error: (error) => {
 
         this.loading = false;
 
-        console.error(
-          'Login error:',
-          error
-        );
+        console.error('Login error:', error);
 
-        // Display backend error
         this.errorMessage =
           error?.error?.error ||
           error?.error?.message ||
@@ -108,7 +77,5 @@ export class Login {
       }
 
     });
-
   }
-
 }
