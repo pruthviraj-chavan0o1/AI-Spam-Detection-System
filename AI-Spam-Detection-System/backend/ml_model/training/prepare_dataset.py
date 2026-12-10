@@ -5,27 +5,25 @@ from email.parser import BytesParser
 
 import pandas as pd
 
-# Project dataset directory
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DATASET_DIR = PROJECT_ROOT / "ml_model" / "dataset"
-OUTPUT_FILE = DATASET_DIR / "spamassassin_labeled.csv"
 
+# Project paths
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = BACKEND_DIR.parent
 
-def get_label(file_path):
-    """Identify the label from the extracted dataset folder."""
-    parts = [part.lower() for part in file_path.parts]
+# Three dataset folders
+DATASET_HAM_1 = BACKEND_DIR / "ml_model" / "easy_ham"
+DATASET_HAM_2 = PROJECT_ROOT / "ml_model" / "dataset" / "ham" / "easy_ham_2"
+DATASET_SPAM = PROJECT_ROOT / "ml_model" / "dataset" / "spam"
 
-    if any(part.startswith("easy_ham") for part in parts):
-        return "ham"
-
-    if any(part == "spam" or part.startswith("spam-") for part in parts):
-        return "spam"
-
-    return None
+# Output CSV
+OUTPUT_FILE = (
+    PROJECT_ROOT / "ml_model" / "dataset" / "spamassassin_labeled.csv"
+)
 
 
 def extract_email_text(file_path):
-    """Extract the subject and readable body from an email."""
+    """Extract subject and readable body from an email."""
+
     try:
         with file_path.open("rb") as email_file:
             message = BytesParser(policy=policy.default).parse(email_file)
@@ -35,26 +33,34 @@ def extract_email_text(file_path):
 
         if message.is_multipart():
             for part in message.walk():
+
                 if part.get_content_type() != "text/plain":
                     continue
+
                 if part.get_content_disposition() == "attachment":
                     continue
 
                 try:
                     content = part.get_content()
+
                     if isinstance(content, str):
                         body_parts.append(content)
+
                 except (LookupError, UnicodeError, ValueError):
                     continue
+
         else:
             try:
                 content = message.get_content()
+
                 if isinstance(content, str):
                     body_parts.append(content)
+
             except (LookupError, UnicodeError, ValueError):
                 pass
 
         text = subject + "\n" + "\n".join(body_parts)
+
         return " ".join(text.split())
 
     except (OSError, ValueError, TypeError) as error:
@@ -62,28 +68,23 @@ def extract_email_text(file_path):
         return ""
 
 
-def main():
-    if not DATASET_DIR.exists():
-        raise FileNotFoundError(
-            f"Dataset folder not found: {DATASET_DIR}"
-        )
+def collect_emails(folder, label, records):
+    """Read all individual email files from a folder."""
 
-    records = []
+    if not folder.exists():
+        raise FileNotFoundError(f"Dataset folder not found: {folder}")
+
+    count = 0
     skipped = 0
 
-    # Search recursively for extracted email files.
-    for file_path in DATASET_DIR.rglob("*"):
+    for file_path in folder.rglob("*"):
+
         if not file_path.is_file():
             continue
 
-        # Do not parse compressed archives or the output CSV.
         if file_path.suffix.lower() in {
             ".bz2", ".gz", ".zip", ".tar", ".csv"
         }:
-            continue
-
-        label = get_label(file_path)
-        if label is None:
             continue
 
         text = extract_email_text(file_path)
@@ -97,28 +98,92 @@ def main():
             "label": label
         })
 
+        count += 1
+
+    print(f"{label.upper()} from {folder}: {count} emails")
+    print(f"Skipped: {skipped}")
+
+    return skipped
+
+
+def main():
+
+    records = []
+
+    skipped = 0
+
+    print("\nPreparing SpamAssassin dataset...\n")
+
+    # Collect ham emails from both locations
+    skipped += collect_emails(
+        DATASET_HAM_1, "ham", records
+    )
+
+    skipped += collect_emails(
+        DATASET_HAM_2, "ham", records
+    )
+
+    # Collect spam emails
+    skipped += collect_emails(
+        DATASET_SPAM, "spam", records
+    )
+
     if not records:
-        raise RuntimeError(
-            "No labeled emails found. Check the extracted folder names "
-            "and ensure easy_ham and spam contain individual email files."
-        )
+        raise RuntimeError("No valid email files found.")
 
     df = pd.DataFrame(records)
-    df = df.drop_duplicates(subset=["text"])
-    df = df.sample(frac=1, random_state=42).reset_index(drop=True)
 
-    df.to_csv(OUTPUT_FILE, index=False, encoding="utf-8")
+    before = len(df)
 
-    print("\nDataset preparation complete!")
-    print(f"CSV saved to: {OUTPUT_FILE}")
+    # Remove exact duplicate text with the same label
+    df = df.drop_duplicates(
+        subset=["text", "label"]
+    )
+
+    duplicates_removed = before - len(df)
+
+    # Remove identical text carrying conflicting labels
+    conflicting = (
+        df.groupby("text")["label"].transform("nunique") > 1
+    )
+
+    conflicting_removed = int(conflicting.sum())
+
+    df = df[~conflicting]
+
+    # Shuffle dataset
+    df = df.sample(
+        frac=1,
+        random_state=42
+    ).reset_index(drop=True)
+
+    OUTPUT_FILE.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    df.to_csv(
+        OUTPUT_FILE,
+        index=False,
+        encoding="utf-8"
+    )
+
+    print("\n========== DATASET COMPLETE ==========")
+
     print(f"Total unique emails: {len(df)}")
+
     print("\nClass distribution:")
     print(df["label"].value_counts().to_string())
-    print(f"\nShort or empty emails skipped: {skipped}")
-    print("\nFirst 3 rows:")
+
+    print(f"\nDuplicate records removed: {duplicates_removed}")
+    print(f"Conflicting records removed: {conflicting_removed}")
+    print(f"Short or empty emails skipped: {skipped}")
+
+    print(f"\nCSV saved at:\n{OUTPUT_FILE}")
+
+    print("\nFirst 3 records:")
     print(df.head(3).to_string(index=False))
 
 
 if __name__ == "__main__":
     main()
-

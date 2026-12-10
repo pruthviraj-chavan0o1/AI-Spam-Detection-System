@@ -12,10 +12,13 @@ from config import Config
 @lru_cache(maxsize=1)
 def load_model():
     """Load the trained ML pipeline once."""
+
     model_path = Path(Config.MODEL_PATH)
 
     if not model_path.is_absolute():
-        model_path = Path(__file__).resolve().parent.parent / model_path
+        model_path = (
+            Path(__file__).resolve().parents[2] / model_path
+        )
 
     if not model_path.exists():
         raise FileNotFoundError(
@@ -25,11 +28,25 @@ def load_model():
     return joblib.load(model_path)
 
 
-def classify_email(subject, body, model=None):
-    """Classify an email as spam or not_spam."""
+def normalize_prediction(label):
+    """Convert model output into application labels."""
 
-    subject = subject or ""
-    body = body or ""
+    label = str(label).strip().lower()
+
+    if label in ("1", "spam"):
+        return "spam"
+
+    if label in ("0", "ham", "not_spam", "not spam"):
+        return "not_spam"
+
+    raise ValueError(f"Unexpected model prediction: {label}")
+
+
+def classify_email(subject, body, model=None):
+    """Classify an email and return its prediction and confidence."""
+
+    subject = str(subject or "").strip()
+    body = str(body or "").strip()
 
     email_text = f"{subject} {body}".strip()
 
@@ -38,31 +55,21 @@ def classify_email(subject, body, model=None):
 
     classifier = model if model is not None else load_model()
 
-    prediction = str(classifier.predict([email_text])[0]).lower()
+    # Get prediction.
+    raw_prediction = classifier.predict([email_text])[0]
+    prediction = normalize_prediction(raw_prediction)
 
-    if prediction == "spam":
-        result = "spam"
-    elif prediction in ("ham", "not_spam", "not spam"):
-        result = "not_spam"
-    else:
-        raise ValueError(
-            f"Unexpected model prediction: {prediction}"
-        )
-
+    # Get confidence when the model supports probabilities.
     confidence = None
 
     if hasattr(classifier, "predict_proba"):
         probabilities = classifier.predict_proba([email_text])[0]
-        classes = [str(c).lower() for c in classifier.classes_]
+        confidence = float(max(probabilities))
 
-        predicted_class = "spam" if result == "spam" else "ham"
-
-        if predicted_class in classes:
-            confidence = float(
-                probabilities[classes.index(predicted_class)]
-            )
+        # Store confidence as a percentage.
+        confidence = round(confidence * 100, 2)
 
     return {
-        "prediction": result,
+        "prediction": prediction,
         "confidence": confidence
     }

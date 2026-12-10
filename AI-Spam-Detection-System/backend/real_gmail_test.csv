@@ -1,0 +1,12 @@
+
+text,label
+"Render server failure notification. An instance running your service became unavailable.",ham
+"Render Ruby security advisory. Ruby released security updates addressing vulnerabilities.",ham
+"Your LinkedIn profile was viewed by a recruiter. Check your profile analytics.",ham
+"Your bank account statement for November is now available.",ham
+"Your Amazon order has been delivered successfully.",ham
+"Your job application has been received. Our recruitment team will review it.",ham
+"Congratulations! You have won 10 lakh rupees. Click here to claim your prize immediately.",spam
+"URGENT! Your account will be blocked. Verify your password using this link now.",spam
+"Get 90 percent discount today! Limited offer. Buy now!",spam
+"You have been selected for a guaranteed work from home job. Pay a registration fee to start earning.",spam

@@ -16,10 +16,7 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 
-load_dotenv(
-    BASE_DIR / ".env",
-    override=True
-)
+load_dotenv(BASE_DIR / ".env", override=True)
 
 
 # ==================================================
@@ -38,10 +35,7 @@ from routes.gmail import gmail_bp
 
 logging.basicConfig(
     level=logging.INFO,
-    format=(
-        "%(asctime)s - %(levelname)s - "
-        "%(name)s - %(message)s"
-    )
+    format="%(asctime)s - %(levelname)s - %(name)s - %(message)s"
 )
 
 logger = logging.getLogger(__name__)
@@ -53,110 +47,73 @@ logger = logging.getLogger(__name__)
 
 def create_app():
 
-    # --------------------------------------------------
-    # CHECK REQUIRED CONFIGURATION
-    # --------------------------------------------------
-
-    Config.require(
-        "SECRET_KEY",
-        "FRONTEND_ORIGIN"
-    )
+    Config.require("SECRET_KEY", "FRONTEND_ORIGIN")
 
     app = Flask(__name__)
 
-    # --------------------------------------------------
-    # SECRET KEY AND SESSION CONFIGURATION
-    # --------------------------------------------------
+    # SESSION CONFIGURATION
 
     app.config.update(
-
         SECRET_KEY=Config.SECRET_KEY,
-
         SESSION_COOKIE_NAME="session",
-
         SESSION_COOKIE_HTTPONLY=True,
-        
-         SESSION_COOKIE_SECURE=False, 
-
+        SESSION_COOKIE_SECURE=False,
         SESSION_COOKIE_SAMESITE="Lax",
-
         SESSION_COOKIE_DOMAIN=None,
-
         SESSION_COOKIE_PATH="/",
-
         PERMANENT_SESSION_LIFETIME=timedelta(
             minutes=Config.SESSION_LIFETIME_MINUTES
-        ),
-
+        )
     )
 
     app.permanent_session_lifetime = timedelta(
         minutes=Config.SESSION_LIFETIME_MINUTES
     )
 
-    logger.info(
-        "Flask session configuration initialized"
-    )
+    logger.info("Flask session configuration initialized")
 
-    # --------------------------------------------------
     # CORS CONFIGURATION
-    # --------------------------------------------------
 
     allowed_origins = list(dict.fromkeys([
         Config.FRONTEND_ORIGIN.rstrip("/"),
         "http://localhost:4200",
-        "http://127.0.0.1:4200",
+        "http://127.0.0.1:4200"
     ]))
 
     CORS(
         app,
-
         origins=allowed_origins,
-
         supports_credentials=True,
-
         methods=[
             "GET",
             "POST",
             "PUT",
             "PATCH",
             "DELETE",
-            "OPTIONS",
+            "OPTIONS"
         ],
-
         allow_headers=[
             "Content-Type",
-            "Authorization",
-        ],
-
+            "Authorization"
+        ]
     )
 
-    logger.info(
-        "CORS configured for frontend: %s",
-        allowed_origins
-    )
+    logger.info("CORS configured: %s", allowed_origins)
 
-    # --------------------------------------------------
     # REGISTER BLUEPRINTS
-    # --------------------------------------------------
 
     app.register_blueprint(auth_bp)
-
     app.register_blueprint(gmail_bp)
 
     logger.info("Authentication routes registered")
-
     logger.info("Gmail routes registered")
 
-    # --------------------------------------------------
-    # REQUEST SESSION DEBUGGING
-    # --------------------------------------------------
+    # REQUEST SESSION LOGGING
 
     @app.before_request
     def log_session_status():
 
         if request.path.startswith("/api/"):
-
             logger.info(
                 "API Request: %s %s | Session present: %s | User ID present: %s",
                 request.method,
@@ -165,9 +122,7 @@ def create_app():
                 "user_id" in session
             )
 
-    # --------------------------------------------------
     # SESSION CHECK API
-    # --------------------------------------------------
 
     @app.get("/api/check-session")
     def check_session():
@@ -175,44 +130,28 @@ def create_app():
         logged_in = "user_id" in session
 
         return jsonify({
-
             "success": True,
-
             "logged_in": logged_in,
-
             "user_id": session.get("user_id"),
-
             "session_keys": list(session.keys()),
-
             "message": (
                 "User session found"
                 if logged_in
                 else "No authenticated user session found"
             )
-
         }), 200
 
-    # --------------------------------------------------
     # HEALTH CHECK API
-    # --------------------------------------------------
 
     @app.get("/health")
     def health():
 
         try:
-
-            fetch_one(
-                "SELECT 1 AS ok"
-            )
-
+            fetch_one("SELECT 1 AS ok")
             db_ok = True
 
         except DatabaseError:
-
-            logger.exception(
-                "Database health check failed"
-            )
-
+            logger.exception("Database health check failed")
             db_ok = False
 
         model_present = Config.MODEL_PATH.exists()
@@ -224,91 +163,56 @@ def create_app():
         healthy = db_ok and model_loaded
 
         return jsonify({
-
-            "status": (
-                "healthy"
-                if healthy
-                else "degraded"
-            ),
-
+            "status": "healthy" if healthy else "degraded",
             "database": db_ok,
-
             "model_file_present": model_present,
-
-            "model_loaded": model_loaded,
-
+            "model_loaded": model_loaded
         }), 200 if healthy else 503
 
-    # --------------------------------------------------
     # ROOT API
-    # --------------------------------------------------
 
     @app.get("/")
     def index():
 
         return jsonify({
-
             "success": True,
-
-            "message": (
-                "AI Spam Detection System API is running"
-            ),
-
+            "message": "AI Spam Detection System API is running",
             "health": "/health",
-
-            "session_check": "/api/check-session",
-
+            "session_check": "/api/check-session"
         }), 200
 
-    # --------------------------------------------------
     # 404 ERROR HANDLER
-    # --------------------------------------------------
 
     @app.errorhandler(404)
     def not_found(error):
 
         return jsonify({
-
             "success": False,
-
             "error": "Requested resource not found"
-
         }), 404
 
-    # --------------------------------------------------
     # 500 ERROR HANDLER
-    # --------------------------------------------------
 
     @app.errorhandler(500)
     def server_error(error):
 
-        logger.exception(
-            "Unhandled Flask server error"
-        )
+        logger.exception("Unhandled Flask server error")
 
         return jsonify({
-
             "success": False,
-
             "error": "Internal server error"
-
         }), 500
 
-    # --------------------------------------------------
     # LOAD MACHINE LEARNING MODEL
-    # --------------------------------------------------
 
     try:
 
         if not Config.MODEL_PATH.exists():
-
             raise FileNotFoundError(
                 f"ML model not found: {Config.MODEL_PATH}"
             )
 
-        model = joblib.load(
-            Config.MODEL_PATH
-        )
+        model = joblib.load(Config.MODEL_PATH)
 
         app.extensions["spam_model"] = model
 
@@ -318,16 +222,10 @@ def create_app():
         )
 
     except Exception:
-
         app.extensions["spam_model"] = None
+        logger.exception("Failed to load ML model")
 
-        logger.exception(
-            "Failed to load ML model"
-        )
-
-    # --------------------------------------------------
     # OAUTH CONFIGURATION LOGGING
-    # --------------------------------------------------
 
     logger.info(
         "Google OAuth Redirect URI: %s",
@@ -335,10 +233,7 @@ def create_app():
         or "http://127.0.0.1:5000/api/gmail/callback"
     )
 
-    logger.info(
-        "Frontend Origin: %s",
-        Config.FRONTEND_ORIGIN
-    )
+    logger.info("Frontend Origin: %s", Config.FRONTEND_ORIGIN)
 
     logger.info(
         "Session Cookie Secure: %s",
@@ -349,10 +244,6 @@ def create_app():
         "Session Cookie SameSite: %s",
         app.config["SESSION_COOKIE_SAMESITE"]
     )
-
-    # --------------------------------------------------
-    # RETURN FLASK APPLICATION
-    # --------------------------------------------------
 
     logger.info(
         "AI Spam Detection System initialized successfully"
@@ -369,19 +260,48 @@ app = create_app()
 
 
 # ==================================================
+# DISPLAY REGISTERED ROUTES
+# ==================================================
+
+print("\n========== REGISTERED GMAIL ROUTES ==========")
+
+for rule in app.url_map.iter_rules():
+
+    if "gmail" in rule.rule:
+        print(rule.rule, sorted(rule.methods))
+
+print("=============================================\n")
+
+
+# ==================================================
+# VERIFY HISTORY ROUTE
+# ==================================================
+
+history_route_exists = any(
+    rule.rule == "/api/gmail/history"
+    and "GET" in rule.methods
+    for rule in app.url_map.iter_rules()
+)
+
+if not history_route_exists:
+    logger.error(
+        "CLASSIFICATION HISTORY ROUTE IS NOT REGISTERED!"
+    )
+else:
+    logger.info(
+        "Classification history route registered successfully"
+    )
+
+
+# ==================================================
 # RUN FLASK SERVER
 # ==================================================
 
 if __name__ == "__main__":
 
     app.run(
-
         host="127.0.0.1",
-
         port=5000,
-
         debug=False,
-
         use_reloader=False
-
     )
